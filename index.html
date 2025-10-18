@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Ley de Corte</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .method-selector {
+            margin-bottom: 30px;
+        }
+
+        .method-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .method-btn {
+            padding: 15px 25px;
+            border: 2px solid #667eea;
+            background: white;
+            color: #667eea;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .method-btn:hover {
+            background: #667eea;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .method-btn.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .calculator-section {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .calculator-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #2c3e50;
+            font-weight: 600;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s ease;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .input-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .calculate-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: transform 0.3s ease;
+        }
+
+        .calculate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .result-box {
+            margin-top: 30px;
+            padding: 25px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 8px;
+            display: none;
+        }
+
+        .result-box.show {
+            display: block;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .result-title {
+            font-size: 1.3em;
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-weight: 700;
+        }
+
+        .result-value {
+            font-size: 2.5em;
+            color: #667eea;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .formula-display {
+            background: white;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            color: #555;
+            border-left: 4px solid #667eea;
+        }
+
+        .info-text {
+            font-size: 0.9em;
+            color: #666;
+            margin-top: 10px;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>⛏️ Calculadora de Ley de Corte</h1>
+            <p class="subtitle">Determine la ley de corte óptima para su proyecto minero</p>
+        </header>
+
+        <div class="content">
+            <div class="method-selector">
+                <h2>Seleccione el Método de Cálculo:</h2>
+                <div class="method-buttons">
+                    <button class="method-btn" onclick="showMethod('method1')">Método 1: Básico</button>
+                    <button class="method-btn" onclick="showMethod('method2')">Método 2: Detallado</button>
+                    <button class="method-btn" onclick="showMethod('method3')">Método 3: Categorías</button>
+                    <button class="method-btn" onclick="showMethod('beneficio')">Cálculo de Beneficio</button>
+                </div>
+            </div>
+
+            <!-- Método 1: Básico -->
+            <div id="method1" class="calculator-section">
+                <h3>Método 1: Ley de Corte Básica</h3>
+                <p class="info-text">Formula: Ley de corte = (Costo Operación + Utilidad Mínima) / (P × R × C × FL)</p>
+                
+                <div class="input-group">
+                    <div class="form-group">
+                        <label>Costo de Operación (US$/TM):</label>
+                        <input type="number" id="m1_costo_op" step="0.01" placeholder="Ej: 50.00">
+                    </div>
+                    <div class="form-group">
+                        <label>Utilidad Mínima (US$/TM):</label>
+                        <input type="number" id="m1_utilidad" step="0.01" placeholder="Ej: 10.00">
+                    </div>
+                    <div class="form-group">
+                        <label>Recuperación Metalúrgica (%):</label>
+                        <input type="number" id="m1_recuperacion" step="0.01" placeholder="Ej: 90">
+                    </div>
+                    <div class="form-group">
+                        <label>Cotización (US$/lb):</label>
+                        <input type="number" id="m1_cotizacion" step="0.01" placeholder="Ej: 1.40">
+                    </div>
+                    <div class="form-group">
+                        <label>Factor de Liquidación:</label>
+                        <input type="number" id="m1_factor_liq" step="0.01" placeholder="Ej: 0.95">
+                    </div>
+                </div>
+
+                <button class="calculate-btn" onclick="calculateMethod1()">Calcular Ley de Corte</button>
+
+                <div id="result1" class="result-box">
+                    <div class="result-title">Resultado:</div>
+                    <div class="result-value" id="result1_value"></div>
+                    <div class="formula-display" id="result1_formula"></div>
+                </div>
+            </div>
+
+            <!-- Método 2: Detallado -->
+            <div id="method2" class="calculator-section">
+                <h3>Método 2: Ley de Corte Detallada</h3>
+                <p class="info-text">Formula: (Cm + Cproc + CG&A) / [R × (C - Cpsr - Royalties)]</p>
+                
+                <div class="input-group">
+                    <div class="form-group">
+                        <label>Costo Mina (US$/TM):</label>
+                        <input type="number" id="m2_costo_mina" step="0.01" placeholder="Ej: 1.50">
+                    </div>
+                    <div class="form-group">
+                        <label>Costo Procesamiento (US$/TM):</label>
+                        <input type="number" id="m2_costo_proc" step="0.01" placeholder="Ej: 4.00">
+                    </div>
+                    <div class="form-group">
+                        <label>Costos G&A (US$/TM):</label>
+                        <input type="number" id="m2_costo_ga" step="0.01" placeholder="Ej: 1.00">
+                    </div>
+                    <div class="form-group">
+                        <label>Recuperación (decimal):</label>
+                        <input type="number" id="m2_recuperacion" step="0.01" placeholder="Ej: 0.90">
+                    </div>
+                    <div class="form-group">
+                        <label>Precio Producto (US$/lb):</label>
+                        <input type="number" id="m2_precio" step="0.01" placeholder="Ej: 1.40">
+                    </div>
+                    <div class="form-group">
+                        <label>Costo Flete, Ventas, Refinación (US$/lb):</label>
+                        <input type="number" id="m2_cpsr" step="0.01" placeholder="Ej: 0.45">
+                    </div>
+                    <div class="form-group">
+                        <label>Royalties (US$/lb):</label>
+                        <input type="number" id="m2_royalties" step="0.01" placeholder="Ej: 0.05">
+                    </div>
+                </div>
+
+                <button class="calculate-btn" onclick="calculateMethod2()">Calcular Ley de Corte</button>
+
+                <div id="result2" class="result-box">
+                    <div class="result-title">Resultado:</div>
+                    <div class="result-value" id="result2_value"></div>
+                    <div class="formula-display" id="result2_formula"></div>
+                </div>
+            </div>
+
+            <!-- Método 3: Categorías -->
+            <div id="method3" class="calculator-section">
+                <h3>Método 3: Ley de Corte por Categorías</h3>
+                <p class="info-text">Formula: [(CM + CP) × 100] / [(Precio - CC) × RM × 2204.6]</p>
+                
+                <div class="input-group">
+                    <div class="form-group">
+                        <label>Costo Mina - Categoría I (US$/TM):</label>
+                        <input type="number" id="m3_costo_mina" step="0.01" placeholder="Ej: 1.50">
+                    </div>
+                    <div class="form-group">
+                        <label>Costo Planta - Categoría II (US$/TM):</label>
+                        <input type="number" id="m3_costo_planta" step="0.01" placeholder="Ej: 4.00">
+                    </div>
+                    <div class="form-group">
+                        <label>Precio del Metal (US$/lb):</label>
+                        <input type="number" id="m3_precio" step="0.01" placeholder="Ej: 1.40">
+                    </div>
+                    <div class="form-group">
+                        <label>Costo Comercialización - Cat. III (US$/lb):</label>
+                        <input type="number" id="m3_costo_comerc" step="0.01" placeholder="Ej: 0.45">
+                    </div>
+                    <div class="form-group">
+                        <label>Recuperación Metalúrgica (%):</label>
+                        <input type="number" id="m3_recuperacion" step="0.01" placeholder="Ej: 90">
+                    </div>
+                </div>
+
+                <button class="calculate-btn" onclick="calculateMethod3()">Calcular Ley de Corte</button>
+
+                <div id="result3" class="result-box">
+                    <div class="result-title">Resultado:</div>
+                    <div class="result-value" id="result3_value"></div>
+                    <div class="formula-display" id="result3_formula"></div>
+                </div>
+            </div>
+
+            <!-- Cálculo de Beneficio -->
+            <div id="beneficio" class="calculator-section">
+                <h3>Cálculo de Beneficio Neto</h3>
+                <p class="info-text">Formula: B = [(P - Cr) × (Ley/100) × RM × 2200] - (CM + CP)</p>
+                
+                <div class="input-group">
+                    <div class="form-group">
+                        <label>Precio del Metal (US$/lb):</label>
+                        <input type="number" id="b_precio" step="0.01" placeholder="Ej: 1.10">
+                    </div>
+                    <div class="form-group">
+                        <label>Costo de Refino (US$/lb):</label>
+                        <input type="number" id="b_costo_refino" step="0.01" placeholder="Ej: 0.38">
+                    </div>
+                    <div class="form-group">
+                        <label>Ley Media Ponderada (%):</label>
+                        <input type="number" id="b_ley" step="0.01" placeholder="Ej: 0.50">
+                    </div>
+                    <div class="form-group">
+                        <label>Recuperación Metalúrgica (decimal):</label>
+                        <input type="number" id="b_recuperacion" step="0.01" placeholder="Ej: 0.90">
+                    </div>
+                    <div class="form-group">
+                        <label>Costo Mina (US$/TM):</label>
+                        <input type="number" id="b_costo_mina" step="0.01" placeholder="Ej: 1.39">
+                    </div>
+                    <div class="form-group">
+                        <label>Costo Planta (US$/TM):</label>
+                        <input type="number" id="b_costo_planta" step="0.01" placeholder="Ej: 5.30">
+                    </div>
+                </div>
+
+                <button class="calculate-btn" onclick="calculateBeneficio()">Calcular Beneficio</button>
+
+                <div id="resultB" class="result-box">
+                    <div class="result-title">Beneficio Neto:</div>
+                    <div class="result-value" id="resultB_value"></div>
+                    <div class="formula-display" id="resultB_formula"></div>
+                    <p class="info-text" id="resultB_interpretation"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showMethod(methodId) {
+            const sections = document.querySelectorAll('.calculator-section');
+            sections.forEach(section => section.classList.remove('active'));
+            
+            const buttons = document.querySelectorAll('.method-btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            
+            document.getElementById(methodId).classList.add('active');
+            event.target.classList.add('active');
+            
+            const results = document.querySelectorAll('.result-box');
+            results.forEach(result => result.classList.remove('show'));
+        }
+
+        function calculateMethod1() {
+            const costoOp = parseFloat(document.getElementById('m1_costo_op').value);
+            const utilidad = parseFloat(document.getElementById('m1_utilidad').value);
+            const recuperacion = parseFloat(document.getElementById('m1_recuperacion').value) / 100;
+            const cotizacion = parseFloat(document.getElementById('m1_cotizacion').value);
+            const factorLiq = parseFloat(document.getElementById('m1_factor_liq').value);
+
+            if (isNaN(costoOp) || isNaN(utilidad) || isNaN(recuperacion) || isNaN(cotizacion) || isNaN(factorLiq)) {
+                alert('Por favor, complete todos los campos');
+                return;
+            }
+
+            const leycorte = (costoOp + utilidad) / (recuperacion * cotizacion * factorLiq * 22.046);
+
+            document.getElementById('result1_value').textContent = (leycorte * 100).toFixed(3) + ' %';
+            document.getElementById('result1_formula').textContent = 
+                `Ley de Corte = (${costoOp} + ${utilidad}) / (${recuperacion.toFixed(2)} × ${cotizacion} × ${factorLiq} × 22.046) = ${(leycorte * 100).toFixed(3)}%`;
+            document.getElementById('result1').classList.add('show');
+        }
+
+        function calculateMethod2() {
+            const cm = parseFloat(document.getElementById('m2_costo_mina').value);
+            const cproc = parseFloat(document.getElementById('m2_costo_proc').value);
+            const cga = parseFloat(document.getElementById('m2_costo_ga').value);
+            const r = parseFloat(document.getElementById('m2_recuperacion').value);
+            const c = parseFloat(document.getElementById('m2_precio').value);
+            const cpsr = parseFloat(document.getElementById('m2_cpsr').value);
+            const royalties = parseFloat(document.getElementById('m2_royalties').value);
+
+            if (isNaN(cm) || isNaN(cproc) || isNaN(cga) || isNaN(r) || isNaN(c) || isNaN(cpsr) || isNaN(royalties)) {
+                alert('Por favor, complete todos los campos');
+                return;
+            }
+
+            const numerador = cm + cproc + cga;
+            const denominador = r * (c - cpsr - royalties) * 22.046;
+            const leycorte = (numerador / denominador) * 100;
+
+            document.getElementById('result2_value').textContent = leycorte.toFixed(3) + ' %';
+            document.getElementById('result2_formula').textContent = 
+                `Ley de Corte = (${cm} + ${cproc} + ${cga}) / [${r} × (${c} - ${cpsr} - ${royalties}) × 22.046] = ${leycorte.toFixed(3)}%`;
+            document.getElementById('result2').classList.add('show');
+        }
+
+        function calculateMethod3() {
+            const cm = parseFloat(document.getElementById('m3_costo_mina').value);
+            const cp = parseFloat(document.getElementById('m3_costo_planta').value);
+            const precio = parseFloat(document.getElementById('m3_precio').value);
+            const cc = parseFloat(document.getElementById('m3_costo_comerc').value);
+            const rm = parseFloat(document.getElementById('m3_recuperacion').value);
+
+            if (isNaN(cm) || isNaN(cp) || isNaN(precio) || isNaN(cc) || isNaN(rm)) {
+                alert('Por favor, complete todos los campos');
+                return;
+            }
+
+            const numerador = (cm + cp) * 100;
+            const denominador = (precio - cc) * (rm / 100) * 2204.6;
+            const leycorte = numerador / denominador;
+
+            document.getElementById('result3_value').textContent = leycorte.toFixed(3) + ' %';
+            document.getElementById('result3_formula').textContent = 
+                `Ley de Corte = [(${cm} + ${cp}) × 100] / [(${precio} - ${cc}) × ${rm}% × 2204.6] = ${leycorte.toFixed(3)}%`;
+            document.getElementById('result3').classList.add('show');
+        }
+
+        function calculateBeneficio() {
+            const p = parseFloat(document.getElementById('b_precio').value);
+            const cr = parseFloat(document.getElementById('b_costo_refino').value);
+            const ley = parseFloat(document.getElementById('b_ley').value);
+            const rm = parseFloat(document.getElementById('b_recuperacion').value);
+            const cm = parseFloat(document.getElementById('b_costo_mina').value);
+            const cp = parseFloat(document.getElementById('b_costo_planta').value);
+
+            if (isNaN(p) || isNaN(cr) || isNaN(ley) || isNaN(rm) || isNaN(cm) || isNaN(cp)) {
+                alert('Por favor, complete todos los campos');
+                return;
+            }
+
+            const beneficio = ((p - cr) * (ley / 100) * rm * 2200) - (cm + cp);
+
+            document.getElementById('resultB_value').textContent = beneficio.toFixed(4) + ' US$/TM';
+            document.getElementById('resultB_formula').textContent = 
+                `B = [(${p} - ${cr}) × (${ley}/100) × ${rm} × 2200] - (${cm} + ${cp}) = ${beneficio.toFixed(4)} US$/TM`;
+            
+            let interpretation = '';
+            if (beneficio > 0) {
+                interpretation = '✓ El proyecto es RENTABLE con esta ley. Hay beneficio económico positivo.';
+            } else if (beneficio === 0) {
+                interpretation = '⚠ El proyecto está en el PUNTO DE EQUILIBRIO. Esta es la ley de corte.';
+            } else {
+                interpretation = '✗ El proyecto NO ES RENTABLE con esta ley. El beneficio es negativo.';
+            }
+            
+            document.getElementById('resultB_interpretation').textContent = interpretation;
+            document.getElementById('resultB').classList.add('show');
+        }
+    </script>
+</body>
+</html>
